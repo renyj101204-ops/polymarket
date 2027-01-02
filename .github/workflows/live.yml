@@ -1,0 +1,36 @@
+name: live
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "2-57/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: scan
+        run: |
+          mkdir out
+          cp index.html out/
+          node live/run.mjs index.html out/live.json https://renyj101204-ops.github.io/polymarket/live.json
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+      - id: d
+        uses: actions/deploy-pages@v5
